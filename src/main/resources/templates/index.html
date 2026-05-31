@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kemper Insurance — Policy Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e2d45;
+            --accent: #00d4ff;
+            --accent2: #0091ff;
+            --green: #00e5a0;
+            --red: #ff4d6a;
+            --yellow: #ffd166;
+            --text: #e8edf5;
+            --muted: #6b7fa3;
+            --font-head: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 0;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: var(--font-head);
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent);
+            padding: 0 24px 32px;
+            letter-spacing: -0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo span { color: var(--text); }
+
+        .nav { margin-top: 24px; flex: 1; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text);
+            background: var(--surface2);
+            border-left-color: var(--accent);
+        }
+
+        .nav-item .icon { font-size: 18px; }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 240px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar h1 {
+            font-family: var(--font-head);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: var(--bg);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .content { padding: 32px; }
+
+        /* PAGE SECTIONS */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* STAT CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-2px); }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .stat-card.blue::before { background: var(--accent2); }
+        .stat-card.green::before { background: var(--green); }
+        .stat-card.yellow::before { background: var(--yellow); }
+        .stat-card.red::before { background: var(--red); }
+
+        .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .stat-value { font-family: var(--font-head); font-size: 32px; font-weight: 800; }
+        .stat-icon { position: absolute; top: 20px; right: 20px; font-size: 28px; opacity: 0.3; }
+
+        /* SECTION HEADER */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: var(--font-head);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* BUTTON */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--accent); color: var(--bg); font-weight: 700; }
+        .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+        .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); padding: 6px 12px; font-size: 12px; }
+        .btn-danger:hover { background: var(--red); color: white; }
+        .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--accent); }
+
+        /* TABLE */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead { background: var(--surface2); }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        tr:hover td { background: var(--surface2); }
+
+        /* STATUS BADGE */
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-ACTIVE { background: rgba(0,229,160,0.15); color: var(--green); }
+        .status-PENDING { background: rgba(255,209,102,0.15); color: var(--yellow); }
+        .status-EXPIRED { background: rgba(107,127,163,0.15); color: var(--muted); }
+        .status-CANCELLED { background: rgba(255,77,106,0.15); color: var(--red); }
+        .status-INACTIVE { background: rgba(107,127,163,0.15); color: var(--muted); }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            font-family: var(--font-head);
+            font-size: 20px;
+            margin-bottom: 24px;
+            color: var(--accent);
+        }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-full { grid-column: 1 / -1; }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+        label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        input, select {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 14px;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        select option { background: var(--surface2); }
+
+        .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+
+        /* EMPTY STATE */
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .empty .icon { font-size: 48px; margin-bottom: 12px; }
+        .empty p { font-size: 15px; }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--green);
+            color: var(--bg);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { background: var(--red); color: white; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="logo">KEMPER<span>IMS</span></div>
+    <nav class="nav">
+        <div class="nav-item active" onclick="showPage('dashboard', this)">
+            <span class="icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('customers', this)">
+            <span class="icon">👥</span> Customers
+        </div>
+        <div class="nav-item" onclick="showPage('policies', this)">
+            <span class="icon">📋</span> Policies
+        </div>
+    </nav>
+    <div class="sidebar-footer">Kemper Insurance v1.0</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+    <div class="topbar">
+        <h1 id="page-title">Dashboard</h1>
+        <span class="badge">SDET PROJECT</span>
+    </div>
+
+    <div class="content">
+
+        <!-- DASHBOARD PAGE -->
+        <div class="page active" id="page-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-label">Total Policies</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-icon">📋</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-label">Active Policies</div>
+                    <div class="stat-value" id="stat-active">0</div>
+                    <div class="stat-icon">✅</div>
+                </div>
+                <div class="stat-card yellow">
+                    <div class="stat-label">Total Customers</div>
+                    <div class="stat-value" id="stat-customers">0</div>
+                    <div class="stat-icon">👥</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-label">Pending Policies</div>
+                    <div class="stat-value" id="stat-pending">0</div>
+                    <div class="stat-icon">⏳</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div class="section-title">Recent Policies</div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Policy #</th>
+                            <th>Customer</th>
+                            <th>Type</th>
+                            <th>Premium</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-table">
+                        <tr><td colspan="5"><div class="empty"><div class="icon">📭</div><p>No policies yet</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CUSTOMERS PAGE -->
+        <div class="page" id="page-customers">
+            <div class="section-header">
+                <div class="section-title">All Customers</div>
+                <button class="btn btn-primary" onclick="openModal('customer-modal')">+ Add Customer</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Registered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customers-table">
+                        <tr><td colspan="7"><div class="empty"><div class="icon">👤</div><p>No customers yet. Add one!</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- POLICIES PAGE -->
+        <div class="page" id="page-policies">
+            <div class="section-header">
+                <div class="section-title">All Policies</div>
+                <button class="btn btn-primary" onclick="openModal('policy-modal')">+ Add Policy</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Policy #</th>
+                            <th>Customer</th>
+                            <th>Type</th>
+                            <th>Premium/yr</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="policies-table">
+                        <tr><td colspan="8"><div class="empty"><div class="icon">📋</div><p>No policies yet. Add one!</p></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- ADD CUSTOMER MODAL -->
+<div class="modal-overlay" id="customer-modal">
+    <div class="modal">
+        <h2>➕ Add New Customer</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="c-firstName" placeholder="John">
+            </div>
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="c-lastName" placeholder="Doe">
+            </div>
+            <div class="form-group form-full">
+                <label>Email</label>
+                <input type="email" id="c-email" placeholder="john@example.com">
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="text" id="c-phone" placeholder="555-1234">
+            </div>
+            <div class="form-group">
+                <label>City</label>
+                <input type="text" id="c-city" placeholder="New York">
+            </div>
+            <div class="form-group form-full">
+                <label>Address</label>
+                <input type="text" id="c-address" placeholder="123 Main St">
+            </div>
+            <div class="form-group">
+                <label>State</label>
+                <input type="text" id="c-state" placeholder="NY">
+            </div>
+            <div class="form-group">
+                <label>Zip Code</label>
+                <input type="text" id="c-zip" placeholder="10001">
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('customer-modal')">Cancel</button>
+            <button class="btn btn-primary" onclick="createCustomer()">Save Customer</button>
+        </div>
+    </div>
+</div>
+
+<!-- ADD POLICY MODAL -->
+<div class="modal-overlay" id="policy-modal">
+    <div class="modal">
+        <h2>➕ Add New Policy</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Policy Number</label>
+                <input type="text" id="p-number" placeholder="POL-2024-001">
+            </div>
+            <div class="form-group">
+                <label>Policy Type</label>
+                <select id="p-type">
+                    <option value="Auto">Auto</option>
+                    <option value="Home">Home</option>
+                    <option value="Renters">Renters</option>
+                    <option value="Life">Life</option>
+                    <option value="Umbrella">Umbrella</option>
+                </select>
+            </div>
+            <div class="form-group form-full">
+                <label>Customer</label>
+                <select id="p-customer"></select>
+            </div>
+            <div class="form-group">
+                <label>Premium Amount ($)</label>
+                <input type="number" id="p-premium" placeholder="1200">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="p-status">
+                    <option value="ACTIVE">Active</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="INACTIVE">Inactive</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Start Date</label>
+                <input type="date" id="p-start">
+            </div>
+            <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="p-end">
+            </div>
+            <div class="form-group form-full">
+                <label>Description</label>
+                <input type="text" id="p-desc" placeholder="Comprehensive coverage...">
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('policy-modal')">Cancel</button>
+            <button class="btn btn-primary" onclick="createPolicy()">Save Policy</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+    const API = 'http://localhost:8080/api';
+
+    // ── NAVIGATION ──
+    function showPage(name, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('page-' + name).classList.add('active');
+        el.classList.add('active');
+        document.getElementById('page-title').textContent =
+            name.charAt(0).toUpperCase() + name.slice(1);
+        if (name === 'dashboard') loadDashboard();
+        if (name === 'customers') loadCustomers();
+        if (name === 'policies') loadPolicies();
+    }
+
+    // ── MODAL ──
+    function openModal(id) {
+        if (id === 'policy-modal') loadCustomerDropdown();
+        document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ── TOAST ──
+    function toast(msg, error = false) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show' + (error ? ' error' : '');
+        setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    // ── DASHBOARD ──
+    async function loadDashboard() {
+        const [policies, customers] = await Promise.all([
+            fetch(`${API}/policies`).then(r => r.json()),
+            fetch(`${API}/customers`).then(r => r.json())
+        ]);
+        document.getElementById('stat-total').textContent = policies.length;
+        document.getElementById('stat-active').textContent = policies.filter(p => p.status === 'ACTIVE').length;
+        document.getElementById('stat-customers').textContent = customers.length;
+        document.getElementById('stat-pending').textContent = policies.filter(p => p.status === 'PENDING').length;
+
+        const tbody = document.getElementById('dashboard-table');
+        if (policies.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="icon">📭</div><p>No policies yet</p></div></td></tr>`;
+            return;
+        }
+        tbody.innerHTML = policies.slice(0, 8).map(p => `
+            <tr>
+                <td><strong>${p.policyNumber}</strong></td>
+                <td>${p.customer ? p.customer.firstName + ' ' + p.customer.lastName : '-'}</td>
+                <td>${p.policyType}</td>
+                <td>$${p.premiumAmount?.toLocaleString()}</td>
+                <td><span class="status status-${p.status}">${p.status}</span></td>
+            </tr>`).join('');
+    }
+
+    // ── CUSTOMERS ──
+    async function loadCustomers() {
+        const customers = await fetch(`${API}/customers`).then(r => r.json());
+        const tbody = document.getElementById('customers-table');
+        if (customers.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="icon">👤</div><p>No customers yet. Add one!</p></div></td></tr>`;
+            return;
+        }
+        tbody.innerHTML = customers.map(c => `
+            <tr>
+                <td><code style="color:var(--accent);font-size:12px">${c.customerId}</code></td>
+                <td><strong>${c.firstName} ${c.lastName}</strong></td>
+                <td>${c.email}</td>
+                <td>${c.phone || '-'}</td>
+                <td>${c.city || '-'}</td>
+                <td>${c.registrationDate || '-'}</td>
+                <td><button class="btn btn-danger" onclick="deleteCustomer(${c.id})">Delete</button></td>
+            </tr>`).join('');
+    }
+
+    async function createCustomer() {
+        const body = {
+            firstName: document.getElementById('c-firstName').value,
+            lastName: document.getElementById('c-lastName').value,
+            email: document.getElementById('c-email').value,
+            phone: document.getElementById('c-phone').value,
+            city: document.getElementById('c-city').value,
+            address: document.getElementById('c-address').value,
+            state: document.getElementById('c-state').value,
+            zipCode: document.getElementById('c-zip').value
+        };
+        if (!body.firstName || !body.email) return toast('First name and email are required!', true);
+        const res = await fetch(`${API}/customers`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            closeModal('customer-modal');
+            toast('✅ Customer added successfully!');
+            loadCustomers();
+        } else toast('Error creating customer', true);
+    }
+
+    async function deleteCustomer(id) {
+        if (!confirm('Delete this customer?')) return;
+        await fetch(`${API}/customers/${id}`, { method: 'DELETE' });
+        toast('🗑️ Customer deleted');
+        loadCustomers();
+        loadDashboard();
+    }
+
+    // ── POLICIES ──
+    async function loadPolicies() {
+        const policies = await fetch(`${API}/policies`).then(r => r.json());
+        const tbody = document.getElementById('policies-table');
+        if (policies.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="icon">📋</div><p>No policies yet. Add one!</p></div></td></tr>`;
+            return;
+        }
+        tbody.innerHTML = policies.map(p => `
+            <tr>
+                <td><strong>${p.policyNumber}</strong></td>
+                <td>${p.customer ? p.customer.firstName + ' ' + p.customer.lastName : '-'}</td>
+                <td>${p.policyType}</td>
+                <td>$${p.premiumAmount?.toLocaleString()}</td>
+                <td>${p.startDate || '-'}</td>
+                <td>${p.endDate || '-'}</td>
+                <td><span class="status status-${p.status}">${p.status}</span></td>
+                <td><button class="btn btn-danger" onclick="deletePolicy(${p.id})">Delete</button></td>
+            </tr>`).join('');
+    }
+
+    async function loadCustomerDropdown() {
+        const customers = await fetch(`${API}/customers`).then(r => r.json());
+        const sel = document.getElementById('p-customer');
+        sel.innerHTML = customers.length === 0
+            ? '<option value="">No customers — add one first!</option>'
+            : customers.map(c => `<option value="${c.id}">${c.firstName} ${c.lastName}</option>`).join('');
+    }
+
+    async function createPolicy() {
+        const customerId = document.getElementById('p-customer').value;
+        if (!customerId) return toast('Please add a customer first!', true);
+        const body = {
+            policyNumber: document.getElementById('p-number').value,
+            policyType: document.getElementById('p-type').value,
+            customer: { id: parseInt(customerId) },
+            premiumAmount: parseFloat(document.getElementById('p-premium').value),
+            status: document.getElementById('p-status').value,
+            startDate: document.getElementById('p-start').value,
+            endDate: document.getElementById('p-end').value,
+            description: document.getElementById('p-desc').value
+        };
+        if (!body.policyNumber) return toast('Policy number is required!', true);
+        const res = await fetch(`${API}/policies`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            closeModal('policy-modal');
+            toast('✅ Policy created successfully!');
+            loadPolicies();
+        } else toast('Error creating policy', true);
+    }
+
+    async function deletePolicy(id) {
+        if (!confirm('Delete this policy?')) return;
+        await fetch(`${API}/policies/${id}`, { method: 'DELETE' });
+        toast('🗑️ Policy deleted');
+        loadPolicies();
+        loadDashboard();
+    }
+
+    // Load dashboard on start
+    loadDashboard();
+</script>
+</body>
+</html>
