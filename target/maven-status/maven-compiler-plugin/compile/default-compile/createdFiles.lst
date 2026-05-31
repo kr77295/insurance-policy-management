@@ -1,0 +1,10 @@
+com\insurance\repository\PolicyRepository.class
+com\insurance\controller\PolicyController.class
+com\insurance\InsuranceApplication.class
+com\insurance\model\Customer.class
+com\insurance\service\CustomerService.class
+com\insurance\repository\CustomerRepository.class
+com\insurance\controller\CustomerController.class
+com\insurance\model\PolicyStatus.class
+com\insurance\service\PolicyService.class
+com\insurance\model\Policy.class
